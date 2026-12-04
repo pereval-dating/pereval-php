@@ -1,0 +1,49 @@
+{
+    "name": "pereval-dating/pereval-php",
+    "description": "PHP client for the Pereval dating network partner API",
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": "^7.4 || ^8.0",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Pereval\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "@php tests/run.php",
+        "test:integrations": "@php tests/integrations.php"
+    },
+    "suggest": {
+        "ext-curl": "Default transport. Alternatively supply a PSR-18 client or a custom Transport.",
+        "symfony/http-client": "Use SymfonyTransport with a Symfony HTTP client",
+        "guzzlehttp/guzzle": "Use Guzzle 7 with Psr18Transport",
+        "psr/http-client": "PSR-18 HTTP client interface for Psr18Transport",
+        "psr/http-factory": "PSR-17 request and stream factories for Psr18Transport",
+        "psr/log": "Use a PSR-3 logger for request metadata"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^7.5",
+        "symfony/http-client": "^5.4 || ^6.4 || ^7.4 || ^8.0",
+        "monolog/monolog": "^2.9 || ^3.0",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/log": "^1.1 || ^2.0 || ^3.0"
+    },
+    "homepage": "https://github.com/pereval-dating/pereval-php",
+    "keywords": [
+        "pereval",
+        "dating",
+        "api",
+        "webhooks",
+        "sdk",
+        "psr-18"
+    ],
+    "support": {
+        "source": "https://github.com/pereval-dating/pereval-php",
+        "issues": "https://github.com/pereval-dating/pereval-php/issues",
+        "docs": "https://pereval.dating/en/docs/"
+    }
+}

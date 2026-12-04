@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+namespace Pereval;
+
+/** @internal */
+final class Http
+{
+    public const MAX_BYTES = 15 * 1024 * 1024;
+
+    private ?Logger $logger;
+    private string $origin;
+    private string $apiKey;
+    private string $commerceKey;
+    private Transport $transport;
+
+    public function __construct(string $apiKey, string $origin, string $commerceKey, Transport $transport, ?Logger $logger = null)
+    {
+        $origin = rtrim($origin, '/');
+        if (!filter_var($origin, FILTER_VALIDATE_URL) || !preg_match('~^https://[^/?#@]+$~D', $origin)
+            || trim($apiKey) === '') {
+            throw new \InvalidArgumentException('Expected an HTTPS origin and a partner key');
+        }
+        $this->apiKey = $apiKey;
+        $this->origin = $origin;
+        $this->commerceKey = $commerceKey;
+        $this->transport = $transport;
+        $this->logger = $logger;
+    }
+
+    public function request(string $method, string $path, ?array $body = null, array $query = [], array $headers = []): array
+    {
+        $probe = in_array($path, ['/healthz', '/readyz'], true);
+        if (!$probe) {
+            $headers['Authorization'] = 'Bearer ' . $this->apiKey;
+        }
+        if ($path === '/v1/commerce/orders') {
+            if (trim($this->commerceKey) === '') {
+                throw new \LogicException('Missing commerce key');
+            }
+            $headers['X-Commerce-Key'] = $this->commerceKey;
+        }
+        $lines = ['Content-Type: application/json'];
+        foreach ($headers as $key => $value) {
+            if ($value === null) {
+                continue;
+            }
+            if (preg_match('/[\x00-\x1f\x7f]/', $value)) {
+                throw new \InvalidArgumentException('Invalid header value');
+            }
+            $lines[] = "$key: $value";
+        }
+        foreach ($query as $key => $value) {
+            if (is_bool($value)) {
+                $query[$key] = $value ? 'true' : 'false';
+            }
+        }
+        $params = http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+        $url = $this->origin . $path . ($params === '' ? '' : '?' . $params);
+        $payload = $body === null ? null : json_encode((object) $body, JSON_THROW_ON_ERROR);
+        $start = hrtime(true);
+        $status = null;
+        $level = 'error';
+        try {
+            [$status, $mime, $raw] = $this->transport->send($method, $url, $lines, $payload);
+            if ($status >= 300 && $status < 500) {
+                $level = 'warning';
+            }
+            $result = $this->decode($status, $mime, $raw, $path, $probe);
+            $level = 'info';
+            return $result;
+        } finally {
+            if ($this->logger !== null) {
+                try {
+                    // Never include URLs, request/response fields or exception messages.
+                    $this->logger->log($level, 'Pereval HTTP request', [
+                        'method' => $method,
+                        'status' => $status,
+                        'duration_ms' => round((hrtime(true) - $start) / 1e6, 2),
+                    ]);
+                } catch (\Throwable $ignored) {
+                    // Logging failures must not invalidate a completed write or mask an error.
+                }
+            }
+        }
+    }
+
+    private function decode(int $status, string $mime, string $raw, string $path, bool $probe): array
+    {
+        if (strlen($raw) > self::MAX_BYTES) {
+            throw new \RuntimeException('Response exceeds 15 MiB');
+        }
+        if ($status < 200 || $status >= 300) {
+            $error = json_decode($raw, true);
+            throw new ApiException($status, $error['error'] ?? '', $error['message'] ?? '');
+        }
+        if ($probe) {
+            if ($raw !== 'ok') {
+                throw new \UnexpectedValueException('Unexpected health response');
+            }
+            return [];
+        }
+        if (preg_match('~^/v1/members/[^/]+/photos/[^/]+/[^/]+$~D', $path)) {
+            $type = strtolower(trim(explode(';', $mime)[0]));
+            if ($status !== 200 || !in_array($type, ['image/jpeg', 'image/webp', 'image/gif', 'image/png', 'image/svg+xml'], true)
+                || $raw === '') {
+                throw new \UnexpectedValueException('Invalid image response');
+            }
+            return ['content_type' => $type, 'bytes' => $raw];
+        }
+        if ($status === 204) {
+            return [];
+        }
+        $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
+        if (!is_array($data)) {
+            throw new \UnexpectedValueException('Expected JSON object or array');
+        }
+        return $data;
+    }
+}
