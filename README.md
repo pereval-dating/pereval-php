@@ -1,5 +1,10 @@
 # Pereval PHP SDK
 
+[![Version](https://img.shields.io/packagist/v/pereval-dating/pereval-php)](https://packagist.org/packages/pereval-dating/pereval-php)
+[![Tests](https://github.com/pereval-dating/pereval-php/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pereval-dating/pereval-php/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/pereval-dating/pereval-php/blob/main/LICENSE)
+[API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
+
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
 Protocol 1.0.1 covers 30 core operations. This client also supports nine optional commerce operations, authenticated photos and signed webhooks.
 
