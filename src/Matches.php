@@ -23,4 +23,9 @@ final class Matches extends Service
     {
         return $this->http->request('POST', '/v1/matches/' . $this->segment($match) . '/clear', compact('as'));
     }
+
+    public function capabilities(string $match, string $viewer): array
+    {
+        return $this->http->request('GET', '/v1/matches/' . $this->segment($match) . '/capabilities', null, ['as' => $viewer]);
+    }
 }

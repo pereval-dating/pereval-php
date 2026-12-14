@@ -6,6 +6,8 @@ namespace Pereval;
 final class Client
 {
     public Capabilities $capabilities;
+    public Integration $integration;
+    public Media $media;
     public Health $health;
     public Languages $languages;
     public Members $members;
@@ -39,6 +41,8 @@ final class Client
         }
         $http = new Http($apiKey, $origin, $commerceKey, $transport, $logger);
         $this->capabilities = new Capabilities($http);
+        $this->integration = new Integration($http);
+        $this->media = new Media($http);
         $this->health = new Health($http);
         $this->languages = new Languages($http);
         $this->members = new Members($http);

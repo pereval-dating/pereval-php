@@ -6,7 +6,7 @@ namespace Pereval;
 /** @internal */
 final class Http
 {
-    public const MAX_BYTES = 15 * 1024 * 1024;
+    public const MAX_BYTES = 21 * 1024 * 1024;
 
     private ?Logger $logger;
     private string $origin;
@@ -28,10 +28,10 @@ final class Http
         $this->logger = $logger;
     }
 
-    public function request(string $method, string $path, ?array $body = null, array $query = [], array $headers = []): array
+    public function request(string $method, string $path, ?array $body = null, array $query = [], array $headers = [], array $mediaTypes = []): array
     {
         $probe = in_array($path, ['/healthz', '/readyz'], true);
-        if (!$probe) {
+        if (!$probe && $path !== '/mcp/demo' && strpos($path, '/v1/media/video/') !== 0) {
             $headers['Authorization'] = 'Bearer ' . $this->apiKey;
         }
         if ($path === '/v1/commerce/orders') {
@@ -62,11 +62,20 @@ final class Http
         $status = null;
         $level = 'error';
         try {
-            [$status, $mime, $raw] = $this->transport->send($method, $url, $lines, $payload);
+            $response = $this->transport->send($method, $url, $lines, $payload);
+            [$status, $mime, $raw] = $response;
             if ($status >= 300 && $status < 500) {
                 $level = 'warning';
             }
-            $result = $this->decode($status, $mime, $raw, $path, $probe);
+            if ($mediaTypes !== [] && in_array($status, [200, 206], true)) {
+                $type = strtolower(trim(explode(';', $mime)[0]));
+                if (!in_array($type, $mediaTypes, true) || ($method !== 'HEAD' && $raw === '') || strlen($raw) > self::MAX_BYTES) {
+                    throw new \UnexpectedValueException('Invalid media response');
+                }
+                $result = ['bytes' => $raw, 'content_type' => $type, 'status' => $status, 'headers' => $response[3] ?? []];
+            } else {
+                $result = $this->decode($status, $mime, $raw, $path, $probe);
+            }
             $level = 'info';
             return $result;
         } finally {
@@ -88,7 +97,7 @@ final class Http
     private function decode(int $status, string $mime, string $raw, string $path, bool $probe): array
     {
         if (strlen($raw) > self::MAX_BYTES) {
-            throw new \RuntimeException('Response exceeds 15 MiB');
+            throw new \RuntimeException('Response exceeds 21 MiB');
         }
         if ($status < 200 || $status >= 300) {
             $error = json_decode($raw, true);

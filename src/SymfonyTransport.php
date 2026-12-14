@@ -29,7 +29,8 @@ final class SymfonyTransport implements Transport
         $raw = '';
         try {
             $status = $response->getStatusCode();
-            $mime = $response->getHeaders(false)['content-type'][0] ?? '';
+            $received = $response->getHeaders(false);
+            $mime = $received['content-type'][0] ?? '';
             foreach ($this->client->stream($response) as $chunk) {
                 $bytes = $chunk->getContent();
                 if (strlen($raw) + strlen($bytes) > Http::MAX_BYTES) {
@@ -37,7 +38,7 @@ final class SymfonyTransport implements Transport
                 }
                 $raw .= $bytes;
             }
-            return [$status, $mime, $raw];
+            return [$status, $mime, $raw, array_map(static fn(array $values): string => implode(', ', $values), $received)];
         } catch (\Throwable $e) {
             $response->cancel();
             throw $e;

@@ -6,7 +6,7 @@
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
-Protocol 1.0.1 covers 30 core operations. This client also supports nine optional commerce operations, authenticated photos and signed webhooks.
+The SDK covers the 53 HTTP operations in protocol 1.3.0, including optional commerce, authenticated media and signed webhooks.
 
 ## Install
 
@@ -154,3 +154,20 @@ From a source checkout run `php tests/run.php` for offline coverage of all
 include Guzzle, Symfony HttpClient and Monolog.
 
 MIT licensed. See [LICENSE](LICENSE).
+
+
+## API 1.3.0
+
+Check the platform’s integration settings with `$client->integration->get()` and the viewer’s
+directional chat capabilities with `$client->matches->capabilities($match, $viewer)` before enabling attachment controls.
+Use `$client->messages->sendPhoto($match, $input)` to send a chat photo, or the corresponding voice and video-note methods.
+Reuse the sender’s `client_message_id` on retries. Message requests accept `reply_to`, and
+history includes reaction and attachment metadata.
+
+Profile video HEAD and GET are anonymous. For example, `$client->media->headVideo($asset)` reads asset headers.
+Voice and video downloads accept an optional HTTP byte range. The public MCP demo call
+`$client->mcp->demo("tools/list")` never sends the partner key.
+
+Download protected profile photos from your backend using the authorized viewer’s external
+ID. Derive the photo key from the lowercase hexadecimal SHA-256 digest of the exact URL
+in `photos[]`. See [the published OpenAPI contract](https://pereval.dating/openapi.yaml).

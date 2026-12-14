@@ -51,6 +51,10 @@ final class Psr18Transport implements Transport
         } finally {
             $stream->close();
         }
-        return [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), $raw];
+        $received = [];
+        foreach ($response->getHeaders() as $name => $values) {
+            $received[strtolower($name)] = implode(', ', $values);
+        }
+        return [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), $raw, $received];
     }
 }
