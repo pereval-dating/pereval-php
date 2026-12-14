@@ -33,7 +33,7 @@ final class CurlTransport implements Transport
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$result): int {
-                if (strlen($result) + strlen($chunk) > Http::MAX_BYTES) {
+                if (strlen($result) + strlen($chunk) > Http::MAX_MEDIA_BYTES) {
                     return 0;
                 }
                 $result .= $chunk;

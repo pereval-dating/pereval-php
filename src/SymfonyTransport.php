@@ -33,8 +33,8 @@ final class SymfonyTransport implements Transport
             $mime = $received['content-type'][0] ?? '';
             foreach ($this->client->stream($response) as $chunk) {
                 $bytes = $chunk->getContent();
-                if (strlen($raw) + strlen($bytes) > Http::MAX_BYTES) {
-                    throw new \RuntimeException('Response exceeds 15 MiB');
+                if (strlen($raw) + strlen($bytes) > Http::MAX_MEDIA_BYTES) {
+                    throw new \RuntimeException('Response exceeds 21 MiB');
                 }
                 $raw .= $bytes;
             }

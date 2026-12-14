@@ -43,8 +43,8 @@ final class Psr18Transport implements Transport
                 if ($chunk === '' && !$stream->eof()) {
                     throw new \RuntimeException('Response stream stalled');
                 }
-                if (strlen($raw) + strlen($chunk) > Http::MAX_BYTES) {
-                    throw new \RuntimeException('Response exceeds 15 MiB');
+                if (strlen($raw) + strlen($chunk) > Http::MAX_MEDIA_BYTES) {
+                    throw new \RuntimeException('Response exceeds 21 MiB');
                 }
                 $raw .= $chunk;
             }

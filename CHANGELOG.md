@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Preserve the 15 MiB limit on JSON responses while allowing up to 21 MiB for media.
+
 ## 1.1.0 — 2026-12-14
 
 - Cover all 53 operations in Partner API 1.3.0.
