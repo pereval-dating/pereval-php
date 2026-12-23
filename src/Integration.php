@@ -7,7 +7,7 @@ final class Integration extends Service
 {
     public function get(): array
     {
-        return $this->http->request('GET', '/v1/integration');
+        return $this->http->request('GET', '/v2/integration');
     }
 
     public function update(array $settings): array
@@ -15,6 +15,6 @@ final class Integration extends Service
         if (isset($settings['capabilities'])) {
             $settings['capabilities'] = (object) $settings['capabilities'];
         }
-        return $this->http->request('PATCH', '/v1/integration', $settings);
+        return $this->http->request('PATCH', '/v2/integration', $settings);
     }
 }

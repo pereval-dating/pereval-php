@@ -7,6 +7,6 @@ final class Languages extends Service
 {
     public function list(): array
     {
-        return $this->http->request('GET', '/v1/languages');
+        return $this->http->request('GET', '/v2/languages');
     }
 }

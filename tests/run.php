@@ -42,8 +42,8 @@ final class Recorder implements Transport
         $path = parse_url($url, PHP_URL_PATH);
         $this->routes["$method $path"] = true;
         $probe = in_array($path, ['/healthz', '/readyz'], true);
-        check(in_array('Authorization: Bearer demo', $headers, true) === (!$probe && $path !== '/mcp/demo' && strpos($path, '/v1/media/video/') !== 0), 'Partner header');
-        check(in_array('X-Commerce-Key: order-key', $headers, true) === ($path === '/v1/commerce/orders'), 'Commerce header');
+        check(in_array('Authorization: Bearer demo', $headers, true) === (!$probe && $path !== '/mcp/demo' && strpos($path, '/v2/media/video/') !== 0), 'Partner header');
+        check(in_array('X-Commerce-Key: order-key', $headers, true) === ($path === '/v2/commerce/orders'), 'Commerce header');
         return $this->response ?? [200, 'application/json', $probe ? 'ok' : '{}'];
     }
 }
@@ -59,7 +59,7 @@ check($t->body === ['display_name' => 'Анна'], 'Member payload');
 $c->members->upsertBatch([['external_id' => 'id']]);
 check($t->body['items'][0]['external_id'] === 'id', 'Batch');
 $c->members->touchBatch(['id']);
-check($t->body === ['external_ids' => ['id']], 'Activity');
+check($t->body === ['local_ids' => ['id']], 'Activity');
 $c->members->touch('id');
 $c->members->deactivate('id');
 $c->members->restore('id');
@@ -67,7 +67,7 @@ $c->members->reinstate('id');
 $c->members->remove('id', 'left_network');
 $c->feed->list('id', ['verified_only' => true, 'cursor' => 'a+b', 'lat' => 0], 'page');
 check(in_array('X-Feed-Request-Ref: page', $t->headers, true), 'Feed ref');
-check($t->url === 'https://example.org/v1/members/id/feed?verified_only=true&cursor=a%2Bb&lat=0', 'Query');
+check($t->url === 'https://example.org/v2/members/id/feed?verified_only=true&cursor=a%2Bb&lat=0', 'Query');
 $c->likes->create(['from' => 'me', 'to' => 'peer'], 'action');
 check(in_array('X-Action-Ref: action', $t->headers, true), 'Action ref');
 $c->likes->withdraw('a & b', 'id');
@@ -131,7 +131,7 @@ sort($routes);
 check($routes === json_decode(file_get_contents(__DIR__ . '/routes.json'), true), 'OpenAPI coverage');
 $t->response = [200, 'image/jpeg', 'binary'];
 check($c->photos->browse('id', 'peer', 'a+b')['bytes'] === 'binary', 'Photo');
-check($t->url === 'https://example.org/v1/members/id/photos/peer/a%2Bb', 'Photo URL');
+check($t->url === 'https://example.org/v2/members/id/photos/peer/a%2Bb', 'Photo URL');
 $t->response = [200, 'text/html', 'unexpected'];
 fails(UnexpectedValueException::class, fn() => $c->photos->browse('id', 'peer', 'image'));
 $t->response = [200, '', '{"error":{"message":"missing","code":-32601}}'];
@@ -178,3 +178,15 @@ check(receive($c, static function () {
 }) === 400, 'Reject unsigned webhook');
 require __DIR__ . "/extensions.php";
 echo PHP_VERSION . " OK: " . count($routes) . " operations, photos, webhooks, examples and errors\n";
+
+$t = new Recorder();
+$c = new Client('demo', 'https://example.org/', 'secret', 'order-key', $t);
+$c->members->patch(0, ['height_cm' => null]);
+check($t->body === ['height_cm' => null] && $t->url === 'https://example.org/v2/members/0', 'Partial update');
+$c->messages->markReadWithSharing('m', '001', 'msg', false);
+check($t->body === ['local_id' => '001', 'up_to' => 'msg', 'share' => false], 'Private read');
+$c->moderation->context('case', 'item', 'Review');
+check(isset($t->routes['POST /v2/moderation/cases/case/materials/item/context']) && $t->body === ['reason' => 'Review'], 'Context');
+$c->messages->remove('m', 'msg', '001');
+check(isset($t->routes['DELETE /v2/matches/m/messages/msg']) && strpos($t->url, 'local_id=001') !== false, 'Remove message');
+echo "Platform extensions OK\n";

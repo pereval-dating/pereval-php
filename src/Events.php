@@ -7,6 +7,6 @@ final class Events extends Service
 {
     public function list(int $after = 0, int $limit = 100): array
     {
-        return $this->http->request('GET', '/v1/events', null, compact('after', 'limit'));
+        return $this->http->request('GET', '/v2/events', null, compact('after', 'limit'));
     }
 }

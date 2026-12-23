@@ -7,50 +7,50 @@ final class Commerce extends Service
 {
     public function catalog(): array
     {
-        return $this->http->request('GET', '/v1/commerce/catalog');
+        return $this->http->request('GET', '/v2/commerce/catalog');
     }
 
     public function balance(): array
     {
-        return $this->http->request('GET', '/v1/commerce/balance');
+        return $this->http->request('GET', '/v2/commerce/balance');
     }
 
     public function quote(string $member, string $sku, int $quantity): array
     {
-        return $this->http->request('POST', '/v1/commerce/quotes', compact('member', 'sku', 'quantity'));
+        return $this->http->request('POST', '/v2/commerce/quotes', compact('member', 'sku', 'quantity'));
     }
 
     public function order(string $quoteId, string $externalOrderRef): array
     {
         return $this->http->request(
             'POST',
-            '/v1/commerce/orders',
+            '/v2/commerce/orders',
             ['quote_id' => $quoteId, 'external_order_ref' => $externalOrderRef]
         );
     }
 
     public function grants(string $id): array
     {
-        return $this->http->request('GET', '/v1/members/' . $this->segment($id) . '/entitlements');
+        return $this->http->request('GET', '/v2/members/' . $this->segment($id) . '/entitlements');
     }
 
     public function incognito(string $id): array
     {
-        return $this->http->request('GET', '/v1/members/' . $this->segment($id) . '/incognito');
+        return $this->http->request('GET', '/v2/members/' . $this->segment($id) . '/incognito');
     }
 
     public function setIncognito(string $id, bool $enabled): array
     {
-        return $this->http->request('PUT', '/v1/members/' . $this->segment($id) . '/incognito', compact('enabled'));
+        return $this->http->request('PUT', '/v2/members/' . $this->segment($id) . '/incognito', compact('enabled'));
     }
 
     public function boost(string $id): array
     {
-        return $this->http->request('GET', '/v1/members/' . $this->segment($id) . '/boost');
+        return $this->http->request('GET', '/v2/members/' . $this->segment($id) . '/boost');
     }
 
     public function setDelivery(string $format, bool $enabled): array
     {
-        return $this->http->request('PUT', '/v1/commerce/delivery', compact('format', 'enabled'));
+        return $this->http->request('PUT', '/v2/commerce/delivery', compact('format', 'enabled'));
     }
 }

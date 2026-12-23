@@ -17,7 +17,7 @@ final class Media extends Service
 
     private function video(string $method, string $asset, ?string $range): array
     {
-        return $this->http->request($method, '/v1/media/video/' . $this->segment($asset), null,
+        return $this->http->request($method, '/v2/media/video/' . $this->segment($asset), null,
             [], ['Range' => $range], ['video/mp4', 'image/jpeg', 'image/png', 'image/webp']);
     }
 }

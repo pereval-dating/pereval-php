@@ -9,7 +9,7 @@ final class Feed extends Service
     {
         return $this->http->request(
             'GET',
-            '/v1/members/' . $this->segment($id) . '/feed',
+            '/v2/members/' . $this->segment($id) . '/feed',
             null, $filters, ['X-Feed-Request-Ref' => $requestRef]
         );
     }
