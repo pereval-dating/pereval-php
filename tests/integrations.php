@@ -47,7 +47,7 @@ check($sink->hasInfoRecords() && $sink->hasWarningRecords() && $sink->hasErrorRe
 check(!preg_match('/private|demo/', json_encode($sink->getRecords())), 'Monolog data minimization');
 
 $mock = new MockHttpClient(static function ($method, $url, $options) {
-    check($method === 'GET' && $url === 'https://example.org/v1/members/me/feed?limit=2', 'Symfony request');
+    check($method === 'GET' && $url === 'https://example.org/v2/members/me/feed?limit=2', 'Symfony request');
     check($options['max_redirects'] === 0, 'Symfony redirects disabled');
     return new MockResponse('{"items":[]}', ['http_code' => 200]);
 });

@@ -32,10 +32,10 @@ final class Http
     public function request(string $method, string $path, ?array $body = null, array $query = [], array $headers = [], array $mediaTypes = []): array
     {
         $probe = in_array($path, ['/healthz', '/readyz'], true);
-        if (!$probe && $path !== '/mcp/demo' && strpos($path, '/v1/media/video/') !== 0) {
+        if (!$probe && $path !== '/mcp/demo' && strpos($path, '/v2/media/video/') !== 0) {
             $headers['Authorization'] = 'Bearer ' . $this->apiKey;
         }
-        if ($path === '/v1/commerce/orders') {
+        if ($path === '/v2/commerce/orders') {
             if (trim($this->commerceKey) === '') {
                 throw new \LogicException('Missing commerce key');
             }
@@ -110,7 +110,7 @@ final class Http
             }
             return [];
         }
-        if (preg_match('~^/v1/members/[^/]+/photos/[^/]+/[^/]+$~D', $path)) {
+        if (preg_match('~^/v2/members/[^/]+/photos/[^/]+/[^/]+$~D', $path)) {
             $type = strtolower(trim(explode(';', $mime)[0]));
             if ($status !== 200 || !in_array($type, ['image/jpeg', 'image/webp', 'image/gif', 'image/png', 'image/svg+xml'], true)
                 || $raw === '') {

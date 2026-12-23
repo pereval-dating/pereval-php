@@ -9,21 +9,21 @@ final class Photos extends Service
     {
         return $this->http->request(
             'POST',
-            '/v1/photo-checks',
+            '/v2/photo-checks',
             compact('ref', 'lang', 'photos') + ['return_url' => $returnUrl]
         );
     }
 
     public function getCheck(string $id): array
     {
-        return $this->http->request('GET', '/v1/photo-checks/' . $this->segment($id));
+        return $this->http->request('GET', '/v2/photo-checks/' . $this->segment($id));
     }
 
     public function browse(string $viewer, string $peer, string $key): array
     {
         return $this->http->request(
             'GET',
-            '/v1/members/' . $this->segment($viewer) . '/photos/' . $this->segment($peer) . '/' . $this->segment($key)
+            '/v2/members/' . $this->segment($viewer) . '/photos/' . $this->segment($peer) . '/' . $this->segment($key)
         );
     }
 }

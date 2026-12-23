@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+- Use Partner API 2.0.0 and the `/v2/` REST namespace.
+- Support local identifiers and updated member, moderation and messaging operations.
+
 ## 1.1.1
 
 - Preserve the 15 MiB limit on JSON responses while allowing up to 21 MiB for media.

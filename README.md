@@ -6,7 +6,7 @@
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
-The SDK covers the 53 HTTP operations in protocol 1.3.0, including optional commerce, authenticated media and signed webhooks.
+The SDK covers HTTP operations in protocol 2.0.0, including optional commerce, authenticated media and signed webhooks.
 
 ## Install
 
@@ -156,7 +156,7 @@ include Guzzle, Symfony HttpClient and Monolog.
 MIT licensed. See [LICENSE](LICENSE).
 
 
-## API 1.3.0
+## API 2.0.0
 
 Check the platform’s integration settings with `$client->integration->get()` and the viewer’s
 directional chat capabilities with `$client->matches->capabilities($match, $viewer)` before enabling attachment controls.

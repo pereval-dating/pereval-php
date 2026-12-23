@@ -7,25 +7,25 @@ final class Matches extends Service
 {
     public function list(string $id): array
     {
-        return $this->http->request('GET', '/v1/members/' . $this->segment($id) . '/matches');
+        return $this->http->request('GET', '/v2/members/' . $this->segment($id) . '/matches');
     }
 
     public function end(string $match, string $by, bool $erase = false, int $cooldownDays = 30): array
     {
         return $this->http->request(
             'DELETE',
-            '/v1/matches/' . $this->segment($match),
+            '/v2/matches/' . $this->segment($match),
             null, ['by' => $by, 'erase' => $erase, 'cooldown_days' => $cooldownDays]
         );
     }
 
     public function clearHistory(string $match, string $as): array
     {
-        return $this->http->request('POST', '/v1/matches/' . $this->segment($match) . '/clear', compact('as'));
+        return $this->http->request('POST', '/v2/matches/' . $this->segment($match) . '/clear', compact('as'));
     }
 
     public function capabilities(string $match, string $viewer): array
     {
-        return $this->http->request('GET', '/v1/matches/' . $this->segment($match) . '/capabilities', null, ['as' => $viewer]);
+        return $this->http->request('GET', '/v2/matches/' . $this->segment($match) . '/capabilities', null, ['as' => $viewer]);
     }
 }
