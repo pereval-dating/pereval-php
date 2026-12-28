@@ -6,16 +6,15 @@
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
-The SDK covers HTTP operations in API 2.3.0, including optional commerce, authenticated media and signed webhooks.
 
-This checkout covers all **88 HTTP operations** in the [API 2.3.0 specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use the source checkout for sandbox testing until the release is published. Pin a reviewed commit or lockfile for reproducible builds.
+Version 2.3.0 covers all **88 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
 
 ## Install
 
 Requires PHP 7.4 or 8.x with JSON. The default transport requires cURL. Use a [supported PHP release](https://www.php.net/supported-versions.php) in production. Older versions are compatibility targets only. No framework, background daemon or third-party PHP library is required.
 
 ```sh
-composer require 'pereval-dating/pereval-php:dev-main'
+composer require pereval-dating/pereval-php:2.3.0
 ```
 
 For Symfony service registration, signed webhook controllers and Messenger, see
