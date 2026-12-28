@@ -83,4 +83,13 @@ final class Messages extends Service
     {
         return $this->http->request('POST', '/v2/matches/' . $this->segment($matchId) . '/read', ['local_id' => $localId, 'up_to' => $upTo, 'share' => $share]);
     }
+
+    /** Supports local_id, include, before, after and limit. */
+    public function page(string $matchId, array $filters): array
+    {
+        return $this->http->request(
+            'GET', '/v2/matches/' . $this->segment($matchId) . '/messages',
+            null, $filters
+        );
+    }
 }

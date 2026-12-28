@@ -10,6 +10,10 @@ final class Client
     public Media $media;
     public Health $health;
     public Languages $languages;
+    public Attributes $attributes;
+    public Audience $audience;
+    public Exchange $exchange;
+    public Reactions $reactions;
     public Members $members;
     public Feed $feed;
     public Likes $likes;
@@ -45,6 +49,10 @@ final class Client
         $this->media = new Media($http);
         $this->health = new Health($http);
         $this->languages = new Languages($http);
+        $this->attributes = new Attributes($http);
+        $this->audience = new Audience($http);
+        $this->exchange = new Exchange($http);
+        $this->reactions = new Reactions($http);
         $this->members = new Members($http);
         $this->feed = new Feed($http);
         $this->likes = new Likes($http);

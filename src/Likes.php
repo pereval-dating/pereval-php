@@ -42,4 +42,46 @@ final class Likes extends Service
     {
         return $this->http->request('GET', '/v2/members/' . $this->segment($id) . '/likes', null, compact('limit'));
     }
+
+    /** Open a like notification or find the resulting match. */
+    public function incoming($localId, string $networkId): array
+    {
+        return $this->http->request('GET', '/v2/members/' . $this->segment((string) $localId) . '/likes/' . $this->segment((string) $networkId));
+    }
+
+    /** Supports direction, count_only, limit and cursor. */
+    public function page(string $localId, array $filters): array
+    {
+        return $this->http->request(
+            'GET', '/v2/members/' . $this->segment($localId) . '/likes',
+            null, $filters
+        );
+    }
+
+    /** Supports local_id and include=profile. */
+    public function withdrawWithOptions(string $networkId, array $filters, ?string $actionRef = null): array
+    {
+        return $this->http->request(
+            'DELETE', '/v2/likes/' . $this->segment($networkId),
+            null, $filters, ['X-Action-Ref' => $actionRef]
+        );
+    }
+
+    /** Supports local_id and include=profile. */
+    public function undoDislikeWithOptions(string $networkId, array $filters, ?string $actionRef = null): array
+    {
+        return $this->http->request(
+            'DELETE', '/v2/dislikes/' . $this->segment($networkId),
+            null, $filters, ['X-Action-Ref' => $actionRef]
+        );
+    }
+
+    /** Request per-item results for a batch of passes. */
+    public function dislikePartial(array $items): array
+    {
+        return $this->http->request(
+            'POST', '/v2/dislikes',
+            compact('items'), ['partial' => true]
+        );
+    }
 }
