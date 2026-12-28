@@ -76,6 +76,14 @@ final class Http
                 $result = ['bytes' => $raw, 'content_type' => $type, 'status' => $status, 'headers' => $response[3] ?? []];
             } else {
                 $result = $this->decode($status, $mime, $raw, $path, $probe);
+                if ($status === 204 && $method === 'DELETE' && preg_match('~^/v2/members/[^/]+$~D', $path)) {
+                    $received = array_change_key_case($response[3] ?? []);
+                    if (($received['x-deletion-ignored'] ?? '') === 'true') {
+                        $result['ignored'] = true;
+                    } elseif (!empty($received['x-deletion-id'])) {
+                        $result['deletion_id'] = $received['x-deletion-id'];
+                    }
+                }
             }
             $level = 'info';
             return $result;
@@ -102,7 +110,12 @@ final class Http
         }
         if ($status < 200 || $status >= 300) {
             $error = json_decode($raw, true);
-            throw new ApiException($status, $error['error'] ?? '', $error['message'] ?? '');
+            throw new ApiException(
+                $status,
+                is_string($error['error'] ?? null) ? $error['error'] : '',
+                is_string($error['message'] ?? null) ? $error['message'] : '',
+                is_array($error) ? $error : []
+            );
         }
         if ($probe) {
             if ($raw !== 'ok') {

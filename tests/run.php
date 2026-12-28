@@ -248,3 +248,12 @@ check(isset($t->routes['POST /v2/moderation/cases/case/materials/item/context'])
 $c->messages->remove('m', 'msg', '001');
 check(isset($t->routes['DELETE /v2/matches/m/messages/msg']) && strpos($t->url, 'local_id=001') !== false, 'Remove message');
 echo "Platform extensions OK\n";
+
+$t->response = [204, '', '', ['X-Deletion-Ignored' => 'true']];
+check($c->members->removeWithOptions('001', ['reason' => 'account_deleted', 'network_id' => 'n']) === ['ignored' => true], 'Guard ignored');
+$t->response = [204, '', '', ['x-deletion-id' => 'del']];
+check($c->members->remove('001', 'account_deleted') === ['deletion_id' => 'del'], 'Deletion receipt');
+$t->response = [409, '', '{"error":"member_deleted","deletion_id":"del","field":"birth_date","reason":"required","subject":"sender"}'];
+$e = fails(ApiException::class, fn() => $c->members->upsert('001', []));
+check($e->deletionId === 'del' && $e->field === 'birth_date' && $e->reason === 'required' && $e->subject === 'sender', 'Structured error');
+$t->response = null;

@@ -201,6 +201,12 @@ Pass associative arrays for JSON objects and indexed arrays for lists.
 
 Use `likes->page`, `matches->page` and `messages->page` with query parameters to keep the full response, including pagination cursors. Use `members->removeWithOptions` for guarded member removal, `likes->withdrawWithOptions` and `likes->undoDislikeWithOptions` for `include=profile`, `likes->dislikePartial` for per-item results and `photos->browse` for image sizes.
 
+### Guarded deletion and return
+
+Use `members->removeWithOptions` with `reason`, `network_id` and `requested_at`. Keep those values stable across retries. The SDK maps the HTTP 204 headers to `ignored: true` if a guard failed, or `deletion_id` if deletion succeeded. Custom transports must preserve response headers. Save the deletion ID. It can also be available on a `member_deleted` error as `ApiException::$deletionId`.
+
+Only send `recreate: true` with that ID after the member has explicitly chosen to register again. A successful upsert with `resume_required: true` still leaves the profile hidden. Check each batch item separately. Use the returned `photo_paths` only for the authorized viewer.
+
 ## API 2.0.0
 
 Check the platform’s integration settings with `$client->integration->get()` and the viewer’s
