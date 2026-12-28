@@ -28,4 +28,19 @@ final class Matches extends Service
     {
         return $this->http->request('GET', '/v2/matches/' . $this->segment($match) . '/capabilities', null, ['as' => $viewer]);
     }
+
+    /** Get one open match for a participant. */
+    public function get(string $matchId, $localId): array
+    {
+        return $this->http->request('GET', '/v2/matches/' . $this->segment((string) $matchId), null, ['local_id' => $localId]);
+    }
+
+    /** Supports include=last_message, limit and cursor. */
+    public function page(string $localId, array $filters): array
+    {
+        return $this->http->request(
+            'GET', '/v2/members/' . $this->segment($localId) . '/matches',
+            null, $filters
+        );
+    }
 }

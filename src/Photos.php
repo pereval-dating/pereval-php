@@ -19,11 +19,18 @@ final class Photos extends Service
         return $this->http->request('GET', '/v2/photo-checks/' . $this->segment($id));
     }
 
-    public function browse(string $viewer, string $peer, string $key): array
+    public function browse(string $viewer, string $peer, string $key, ?string $size = null): array
     {
         return $this->http->request(
             'GET',
-            '/v2/members/' . $this->segment($viewer) . '/photos/' . $this->segment($peer) . '/' . $this->segment($key)
+            '/v2/members/' . $this->segment($viewer) . '/photos/' . $this->segment($peer) . '/' . $this->segment($key),
+            null, compact('size')
         );
+    }
+
+    /** Request manual review at the user’s request. */
+    public function dispute(string $id): array
+    {
+        return $this->http->request('POST', '/v2/photo-checks/' . $this->segment((string) $id) . '/dispute');
     }
 }

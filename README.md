@@ -6,14 +6,16 @@
 [API documentation](https://pereval.dating/en/docs/) · [API reference](https://pereval.dating/en/docs/reference/)
 
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
-The SDK covers HTTP operations in protocol 2.0.0, including optional commerce, authenticated media and signed webhooks.
+The SDK covers HTTP operations in API 2.3.0, including optional commerce, authenticated media and signed webhooks.
+
+This checkout covers all **88 HTTP operations** in the [API 2.3.0 specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use the source checkout for sandbox testing until the release is published. Pin a reviewed commit or lockfile for reproducible builds.
 
 ## Install
 
 Requires PHP 7.4 or 8.x with JSON. The default transport requires cURL. Use a [supported PHP release](https://www.php.net/supported-versions.php) in production. Older versions are compatibility targets only. No framework, background daemon or third-party PHP library is required.
 
 ```sh
-composer require pereval-dating/pereval-php
+composer require 'pereval-dating/pereval-php:dev-main'
 ```
 
 For Symfony service registration, signed webhook controllers and Messenger, see
@@ -155,6 +157,49 @@ include Guzzle, Symfony HttpClient and Monolog.
 
 MIT licensed. See [LICENSE](LICENSE).
 
+
+## New in API 2.3.0
+
+Try the [attribute feed example](examples/attributes.php) with a sandbox API origin in `PEREVAL_ORIGIN`, a test key in `PEREVAL_API_KEY` and an existing local member ID in `PEREVAL_LOCAL_ID`. It prints the catalog revision and number of profiles. Requesting a feed may use the sandbox quota.
+
+The base `protocol_version` remains `2.0.0`. Check capabilities per key. A platform without extra fields can keep using the ordinary feed.
+
+- With `gender_preferences`, include `updated_at` when changing `preferred_genders`. Omitting the list on an update preserves the existing choice.
+- With `profile_attributes`, publish a catalog before submitting answers. Use `attribute_mappings` for explicitly reviewed conversions and `attribute_search` for search conditions. A display label alone never establishes a match.
+- With `attribute_audience`, partner and member restrictions both apply. Conditions on unknown values must use `unknown: "exclude"`. Disable liking for cards with `can_like: false`. Never retry by silently dropping a restriction.
+- With `partner_exchange`, both sides must allow exchange. Review the impact before confirming closures. Process `like.withdrawn` and `match.closed` even if your local cache still shows the pair.
+- For replacement writes, fetch the revision, edit the complete set and send it back. On HTTP 409, re-read and resolve the conflict. On 503 `not_ready`, wait before retrying. Keep the same `operation_id` for retries of one reaction and retrieve its receipt after a timeout.
+
+Pass associative arrays for JSON objects and indexed arrays for lists.
+
+| Client method | HTTP operation |
+| --- | --- |
+| `attributes->definitions()` | `GET /v2/integration/attribute-definitions` |
+| `attributes->catalogs($partnerId)` | `GET /v2/integration/attribute-catalogs` |
+| `attributes->getCatalog()` | `GET /v2/integration/attributes` |
+| `attributes->setCatalog($input)` | `PUT /v2/integration/attributes` |
+| `attributes->getMappings()` | `GET /v2/integration/attribute-mappings` |
+| `attributes->setMappings($input)` | `PUT /v2/integration/attribute-mappings` |
+| `attributes->preview($input)` | `POST /v2/integration/attribute-mappings/preview` |
+| `attributes->getAnswers($localId)` | `GET /v2/members/{local_id}/attributes` |
+| `attributes->setAnswers($localId, $input)` | `PUT /v2/members/{local_id}/attributes` |
+| `attributes->feed($localId, $input, $requestRef)` | `POST /v2/members/{local_id}/attribute-feed` |
+| `audience->getPartner()` | `GET /v2/integration/audience` |
+| `audience->setPartner($input)` | `PUT /v2/integration/audience` |
+| `audience->getMember($localId)` | `GET /v2/members/{local_id}/audience` |
+| `audience->setMember($localId, $input)` | `PUT /v2/members/{local_id}/audience` |
+| `exchange->get()` | `GET /v2/integration/exchange` |
+| `exchange->set($input)` | `PUT /v2/integration/exchange` |
+| `reactions->submit($input)` | `POST /v2/reaction-operations` |
+| `reactions->receipt($id)` | `GET /v2/reaction-operations/{id}` |
+| `members->summaries($filters)` | `GET /v2/members` |
+| `members->status($localId)` | `GET /v2/members/{local_id}/status` |
+| `members->counters($localId)` | `GET /v2/members/{local_id}/counters` |
+| `likes->incoming($localId, $networkId)` | `GET /v2/members/{local_id}/likes/{network_id}` |
+| `matches->get($matchId, $localId)` | `GET /v2/matches/{match_id}` |
+| `photos->dispute($id)` | `POST /v2/photo-checks/{id}/dispute` |
+
+Use `likes->page`, `matches->page` and `messages->page` with query parameters to keep the full response, including pagination cursors. Use `members->removeWithOptions` for guarded member removal, `likes->withdrawWithOptions` and `likes->undoDislikeWithOptions` for `include=profile`, `likes->dislikePartial` for per-item results and `photos->browse` for image sizes.
 
 ## API 2.0.0
 

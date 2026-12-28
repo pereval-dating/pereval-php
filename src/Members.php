@@ -50,4 +50,31 @@ final class Members extends Service
     {
         return $this->http->request('PATCH', '/v2/members/' . $this->segment((string) $localId), $changes);
     }
+
+    /** Reconcile your own profiles in this environment. */
+    public function summaries(array $filters = []): array
+    {
+        return $this->http->request('GET', '/v2/members', null, $filters);
+    }
+
+    /** Check the current moderation decision for your own member. */
+    public function status($localId): array
+    {
+        return $this->http->request('GET', '/v2/members/' . $this->segment((string) $localId) . '/status');
+    }
+
+    /** Counts for the home screen without downloading profiles or conversations. */
+    public function counters($localId): array
+    {
+        return $this->http->request('GET', '/v2/members/' . $this->segment((string) $localId) . '/counters');
+    }
+
+    /** Supports network_id, requested_at and reason. */
+    public function removeWithOptions(string $localId, array $filters): array
+    {
+        return $this->http->request(
+            'DELETE', '/v2/members/' . $this->segment($localId),
+            null, $filters
+        );
+    }
 }
