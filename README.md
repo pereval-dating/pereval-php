@@ -7,14 +7,14 @@
 
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
 
-Version 2.3.0 covers all **88 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
+Version 2.4.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
 
 ## Install
 
 Requires PHP 7.4 or 8.x with JSON. The default transport requires cURL. Use a [supported PHP release](https://www.php.net/supported-versions.php) in production. Older versions are compatibility targets only. No framework, background daemon or third-party PHP library is required.
 
 ```sh
-composer require pereval-dating/pereval-php:2.3.0
+composer require pereval-dating/pereval-php:2.4.0
 ```
 
 For Symfony service registration, signed webhook controllers and Messenger, see
@@ -71,7 +71,7 @@ Methods return associative arrays with the API field names, including pagination
 | [events](src/Events.php) | list |
 | [moderation](src/Moderation.php) | block, report |
 | [photos](src/Photos.php) | createCheck, getCheck, browse |
-| [commerce](src/Commerce.php) | catalog, balance, quote, order, grants, incognito, setIncognito, boost, setDelivery |
+| [commerce](src/Commerce.php) | catalog, balance, quote, order, sendSuperlike, resolveSuperlike, grants, incognito, setIncognito, boost, setDelivery |
 | [webhooks](src/Webhooks.php) | verify, parse |
 | [mcp](src/Mcp.php) | call |
 
@@ -157,7 +157,20 @@ include Guzzle, Symfony HttpClient and Monolog.
 MIT licensed. See [LICENSE](LICENSE).
 
 
-## New in API 2.3.0
+## New in API 2.4.0
+
+See the [example](examples/actions.php) for a country search and per-member reaction settings. Check the capabilities of the partner key on every serving replica before enabling new options. Older servers can ignore new fields.
+
+- With `world_countries`, use `scope=world` and `countries` (for example, DE and FR) on either feed. Start with a new cursor when changing or clearing the search. With `audience_geography`, a rule can check the visitor's `countries`, the owner's `member_countries`, or `same_country` (false requires different known countries). Combine separate rules to restrict both sides.
+- The legacy feed filter `intent` has been removed. A nonempty value fails locally. Use `conditions` on the attribute feed for search. Profile `intents` remain display badges.
+- With `pair_actions`, configure platform defaults via integration updates. Within `likes` and `superlikes`, `enabled` controls receiving and `send_enabled` controls sending. Read `actions->getMember` and replace overrides with `actions->setMember` using the returned network ID and revision. An empty actions object resets overrides. Re-read after a conflict.
+- Check `actions.like.enabled` and `actions.superlike.enabled` independently on fresh profiles. Availability does not imply a sufficient balance. Before attaching a note, inspect `message_visibility`. For guaranteed timing send `require_message_visibility` with `before_match` or `after_match`. On 422 `action_unavailable`, refresh the card. Never silently weaken the requirement or change the reaction.
+
+### Server-side paid superlikes
+
+With `commerce_superlikes` and a spending key, use `commerce->sendSuperlike` with `super: true` and a durable, unique action reference. Reuse it only for the identical request. Never fall back to ordinary likes. For an uncertain result, stop sending and call `commerce->resolveSuperlike` with that reference. This finalizes the operation. An absent send becomes permanently cancelled and late delivery is blocked. Settle the reservation once on `applied`, even when `matched` is false. Release it only on confirmed `cancelled`. If resolution fails or the response is invalid, keep the reservation and retry resolution with the same reference. Never resolve a legacy like.
+
+## API 2.3.0 features
 
 Try the [attribute feed example](examples/attributes.php) with a sandbox API origin in `PEREVAL_ORIGIN`, a test key in `PEREVAL_API_KEY` and an existing local member ID in `PEREVAL_LOCAL_ID`. It prints the catalog revision and number of profiles. Requesting a feed may use the sandbox quota.
 

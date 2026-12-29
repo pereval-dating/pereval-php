@@ -35,7 +35,14 @@ final class Http
         if (!$probe && $path !== '/mcp/demo' && strpos($path, '/v2/media/video/') !== 0) {
             $headers['Authorization'] = 'Bearer ' . $this->apiKey;
         }
-        if ($path === '/v2/commerce/orders') {
+        $paid = in_array($path, ['/v2/commerce/superlikes', '/v2/commerce/superlikes/resolve'], true);
+        if ($paid) {
+            $ref = $headers['X-Action-Ref'] ?? '';
+            if ($ref === '' || $ref !== trim($ref) || strlen($ref) > 128) {
+                throw new \InvalidArgumentException('Invalid superlike action reference');
+            }
+        }
+        if ($paid || $path === '/v2/commerce/orders') {
             if (trim($this->commerceKey) === '') {
                 throw new \LogicException('Missing commerce key');
             }
@@ -76,6 +83,9 @@ final class Http
                 $result = ['bytes' => $raw, 'content_type' => $type, 'status' => $status, 'headers' => $response[3] ?? []];
             } else {
                 $result = $this->decode($status, $mime, $raw, $path, $probe);
+                if ($paid && $status !== 200) {
+                    throw new \UnexpectedValueException('Invalid superlike receipt status');
+                }
                 if ($status === 204 && $method === 'DELETE' && preg_match('~^/v2/members/[^/]+$~D', $path)) {
                     $received = array_change_key_case($response[3] ?? []);
                     if (($received['x-deletion-ignored'] ?? '') === 'true') {

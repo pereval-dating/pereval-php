@@ -5,6 +5,41 @@ namespace Pereval;
 
 final class Commerce extends Service
 {
+    /** Send a paid superlike. A new decision requires a fresh reference. */
+    public function sendSuperlike(array $like, string $actionRef): array
+    {
+        if (($like['super'] ?? null) !== true) {
+            throw new \InvalidArgumentException('Expected super: true');
+        }
+        $receipt = $this->http->request('POST', '/v2/commerce/superlikes', $like, [], ['X-Action-Ref' => $actionRef]);
+        return $this->validateReceipt($receipt, false);
+    }
+
+    /** Finalize an uncertain send. Only cancelled authorizes a refund. */
+    public function resolveSuperlike(string $actionRef): array
+    {
+        $receipt = $this->http->request('POST', '/v2/commerce/superlikes/resolve', [], [], ['X-Action-Ref' => $actionRef]);
+        return $this->validateReceipt($receipt, true);
+    }
+
+    private function validateReceipt(array $data, bool $resolve): array
+    {
+        $hasMatch = array_key_exists('match_id', $data);
+        if ($resolve && ($data['status'] ?? '') === 'cancelled' && !array_key_exists('matched', $data) && !$hasMatch) {
+            return $data;
+        }
+        if (($resolve ? ($data['status'] ?? '') !== 'applied' : array_key_exists('status', $data))
+            || ($data['matched'] ?? null) !== $hasMatch) {
+            throw new \UnexpectedValueException('Invalid superlike receipt');
+        }
+        if ($hasMatch && (!is_string($data['match_id'])
+            || !preg_match('/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/iD', $data['match_id'])
+            || $data['match_id'] === '00000000-0000-0000-0000-000000000000')) {
+            throw new \UnexpectedValueException('Invalid superlike match ID');
+        }
+        return $data;
+    }
+
     public function catalog(): array
     {
         return $this->http->request('GET', '/v2/commerce/catalog');

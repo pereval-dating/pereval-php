@@ -13,6 +13,15 @@ abstract class Service
         $this->http = $http;
     }
 
+    protected function feedFilters(array $input): array
+    {
+        if (isset($input['intent']) && $input['intent'] !== '') {
+            throw new \InvalidArgumentException('Feed intent was removed. Use conditions in attributes->feed (attribute-feed).');
+        }
+        unset($input['intent']);
+        return $input;
+    }
+
     protected function segment(string $id): string
     {
         if (in_array($id, ['', '.', '..'], true)) {
