@@ -63,6 +63,6 @@ final class Attributes extends Service
     /** Request a feed with localized profile fields and optional search conditions. */
     public function feed($localId, array $input, ?string $requestRef = null): array
     {
-        return $this->http->request('POST', '/v2/members/' . $this->segment((string) $localId) . '/attribute-feed', $input, [], ['X-Feed-Request-Ref' => $requestRef]);
+        return $this->http->request('POST', '/v2/members/' . $this->segment((string) $localId) . '/attribute-feed', $this->feedFilters($input), [], ['X-Feed-Request-Ref' => $requestRef]);
     }
 }

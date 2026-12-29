@@ -11,6 +11,7 @@ final class Client
     public Health $health;
     public Languages $languages;
     public Attributes $attributes;
+    public Actions $actions;
     public Audience $audience;
     public Exchange $exchange;
     public Reactions $reactions;
@@ -50,6 +51,7 @@ final class Client
         $this->health = new Health($http);
         $this->languages = new Languages($http);
         $this->attributes = new Attributes($http);
+        $this->actions = new Actions($http);
         $this->audience = new Audience($http);
         $this->exchange = new Exchange($http);
         $this->reactions = new Reactions($http);

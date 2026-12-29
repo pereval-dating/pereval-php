@@ -29,6 +29,8 @@ function fails(string $class, callable $operation): Throwable
 final class Recorder implements Transport
 {
     public array $routes = [];
+    public ?string $raw;
+    public int $count = 0;
     public array $headers;
     public ?array $body;
     public string $url;
@@ -37,13 +39,15 @@ final class Recorder implements Transport
     public function send(string $method, string $url, array $headers, ?string $body): array
     {
         $this->url = $url;
+        $this->raw = $body;
+        $this->count++;
         $this->headers = $headers;
         $this->body = $body === null ? null : json_decode($body, true, 512, JSON_THROW_ON_ERROR);
         $path = parse_url($url, PHP_URL_PATH);
         $this->routes["$method $path"] = true;
         $probe = in_array($path, ['/healthz', '/readyz'], true);
         check(in_array('Authorization: Bearer demo', $headers, true) === (!$probe && $path !== '/mcp/demo' && strpos($path, '/v2/media/video/') !== 0), 'Partner header');
-        check(in_array('X-Commerce-Key: order-key', $headers, true) === ($path === '/v2/commerce/orders'), 'Commerce header');
+        check(in_array('X-Commerce-Key: order-key', $headers, true) === in_array($path, ['/v2/commerce/orders', '/v2/commerce/superlikes', '/v2/commerce/superlikes/resolve'], true), 'Commerce header');
         return $this->response ?? [200, 'application/json', $probe ? 'ok' : '{}'];
     }
 }
@@ -169,6 +173,12 @@ $c->likes->incoming('id', 'id');
 $c->matches->get('id', '001');
 check(strpos($t->url, '?local_id=001') !== false, 'Match viewer');
 $c->photos->dispute('id');
+$c->actions->getMember('id');
+$c->actions->setMember('id', ['network_id' => 'a94699f7-d3fb-420c-924a-cda0529a3052', 'revision' => 0, 'actions' => []]);
+$t->response = [200, 'application/json', '{"matched":false}'];
+$c->commerce->sendSuperlike(['local_id' => 'id', 'network_id' => 'a94699f7-d3fb-420c-924a-cda0529a3052', 'super' => true], 'sl-1');
+$t->response = [200, 'application/json', '{"status":"cancelled"}'];
+$c->commerce->resolveSuperlike('sl-1');
 $routes = array_keys($t->routes);
 sort($routes);
 check($routes === json_decode(file_get_contents(__DIR__ . '/routes.json'), true), 'OpenAPI coverage');
@@ -257,3 +267,4 @@ $t->response = [409, '', '{"error":"member_deleted","deletion_id":"del","field":
 $e = fails(ApiException::class, fn() => $c->members->upsert('001', []));
 check($e->deletionId === 'del' && $e->field === 'birth_date' && $e->reason === 'required' && $e->subject === 'sender', 'Structured error');
 $t->response = null;
+require __DIR__ . '/actions.php';
