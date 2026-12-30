@@ -8,7 +8,11 @@ use Pereval\Client;
 // Pass the submitted photo URLs in their original order, excluding videos.
 function ownerAdvice(Client $client, string $id, array $submitted): ?string
 {
-    $hint = $client->members->status($id)['cover_advice'] ?? null;
+    $status = $client->members->status($id);
+    if (empty($status['visible']) || ($status['moderation'] ?? null) !== 'ok' || !empty($status['rechecking'])) {
+        return null;
+    }
+    $hint = $status['cover_advice'] ?? null;
     if ($hint && ($submitted[$hint['position'] - 1] ?? null) === $hint['url']) {
         return $hint['reason'];
     }
@@ -19,8 +23,8 @@ function evidence(array $card): array
 {
     return [
         'marked' => $card['photo_verified'],
-        'source' => $card['verification_source'] ?? $card['verified_by'] ?? null,
-        'coverMatched' => in_array(0, $card['verified_photo_indexes'] ?? [], true),
+        'source' => $card['verification_source'] ?? null,
+        'coverMatched' => !empty($card['photos']) && in_array(0, $card['verified_photo_indexes'] ?? [], true),
     ];
 }
 
