@@ -5,7 +5,8 @@ namespace Pereval;
 
 final class Feed extends Service
 {
-    public function list(string $id, array $filters = [], ?string $requestRef = null): array
+    /** @param bool|null $profileVideoPlayback */
+    public function list(string $id, array $filters = [], ?string $requestRef = null, $profileVideoPlayback = null): array
     {
         $filters = $this->feedFilters($filters);
         if (isset($filters['countries']) && is_array($filters['countries'])) {
@@ -22,7 +23,7 @@ final class Feed extends Service
         return $this->http->request(
             'GET',
             '/v2/members/' . $this->segment($id) . '/feed',
-            null, $filters, ['X-Feed-Request-Ref' => $requestRef]
+            null, $filters, ['X-Feed-Request-Ref' => $requestRef] + $this->playbackHeaders($profileVideoPlayback)
         );
     }
 }

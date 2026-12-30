@@ -268,3 +268,4 @@ $e = fails(ApiException::class, fn() => $c->members->upsert('001', []));
 check($e->deletionId === 'del' && $e->field === 'birth_date' && $e->reason === 'required' && $e->subject === 'sender', 'Structured error');
 $t->response = null;
 require __DIR__ . '/actions.php';
+require __DIR__ . '/photo-proof.php';

@@ -60,7 +60,16 @@ final class Members extends Service
     /** Check the current moderation decision for your own member. */
     public function status($localId): array
     {
-        return $this->http->request('GET', '/v2/members/' . $this->segment((string) $localId) . '/status');
+        $status = $this->http->request('GET', '/v2/members/' . $this->segment((string) $localId) . '/status');
+        // A malformed optional suggestion cannot invalidate a moderation decision.
+        $advice = $status['cover_advice'] ?? null;
+        if (!is_array($advice)
+            || !in_array($advice['reason'] ?? null, ['cover_no_face', 'cover_multiple_faces', 'cover_too_small', 'cover_invalid'], true)
+            || !is_int($advice['position'] ?? null) || $advice['position'] < 1
+            || !is_string($advice['url'] ?? null) || $advice['url'] === '') {
+            unset($status['cover_advice']);
+        }
+        return $status;
     }
 
     /** Counts for the home screen without downloading profiles or conversations. */

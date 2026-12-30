@@ -38,23 +38,36 @@ final class Likes extends Service
         return $this->http->request('POST', '/v2/dislikes', compact('items'));
     }
 
-    public function list(string $id, ?int $limit = null): array
+    /** @param bool|null $profileVideoPlayback */
+    public function list(string $id, ?int $limit = null, $profileVideoPlayback = null): array
     {
-        return $this->http->request('GET', '/v2/members/' . $this->segment($id) . '/likes', null, compact('limit'));
+        return $this->http->request(
+            'GET', '/v2/members/' . $this->segment($id) . '/likes',
+            null, compact('limit'), $this->playbackHeaders($profileVideoPlayback)
+        );
     }
 
-    /** Open a like notification or find the resulting match. */
-    public function incoming($localId, string $networkId): array
+    /**
+     * Open a like notification or find the resulting match.
+     * @param bool|null $profileVideoPlayback
+     */
+    public function incoming($localId, string $networkId, $profileVideoPlayback = null): array
     {
-        return $this->http->request('GET', '/v2/members/' . $this->segment((string) $localId) . '/likes/' . $this->segment((string) $networkId));
+        return $this->http->request(
+            'GET', '/v2/members/' . $this->segment((string) $localId) . '/likes/' . $this->segment($networkId),
+            null, [], $this->playbackHeaders($profileVideoPlayback)
+        );
     }
 
-    /** Supports direction, count_only, limit and cursor. */
-    public function page(string $localId, array $filters): array
+    /**
+     * Supports direction, count_only, limit and cursor.
+     * @param bool|null $profileVideoPlayback
+     */
+    public function page(string $localId, array $filters, $profileVideoPlayback = null): array
     {
         return $this->http->request(
             'GET', '/v2/members/' . $this->segment($localId) . '/likes',
-            null, $filters
+            null, $filters, $this->playbackHeaders($profileVideoPlayback)
         );
     }
 

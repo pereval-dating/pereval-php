@@ -60,9 +60,16 @@ final class Attributes extends Service
         return $this->http->request('PUT', '/v2/members/' . $this->segment((string) $localId) . '/attributes', $input);
     }
 
-    /** Request a feed with localized profile fields and optional search conditions. */
-    public function feed($localId, array $input, ?string $requestRef = null): array
+    /**
+     * Request a feed with localized profile fields and optional search conditions.
+     * @param bool|null $profileVideoPlayback
+     */
+    public function feed($localId, array $input, ?string $requestRef = null, $profileVideoPlayback = null): array
     {
-        return $this->http->request('POST', '/v2/members/' . $this->segment((string) $localId) . '/attribute-feed', $this->feedFilters($input), [], ['X-Feed-Request-Ref' => $requestRef]);
+        return $this->http->request(
+            'POST', '/v2/members/' . $this->segment((string) $localId) . '/attribute-feed',
+            $this->feedFilters($input), [],
+            ['X-Feed-Request-Ref' => $requestRef] + $this->playbackHeaders($profileVideoPlayback)
+        );
     }
 }
