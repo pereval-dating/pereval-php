@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0 — 2026-12-30
+
+- Cover the same 92 HTTP operations in API 2.5.0. Existing calls keep their defaults.
+- Add an optional per-request playback declaration on both feeds and incoming likes. Preserve explicit false and omit unknown support.
+- Support Pereval photo proofs and explicit confirmation for setting and removing rules. Expose the source of the overall mark separately from the visible photo indexes.
+- Keep owner-only cover advice separate from moderation. Ignore malformed suggestions and preserve all four cover reasons in signed rejection events.
+
 ## 2.4.0 — 2026-12-29
 
 - Cover all 92 HTTP operations in API 2.4.0, including reading and replacing member reaction settings and sending and resolving paid superlikes.

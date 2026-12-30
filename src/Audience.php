@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace Pereval;
 
+/**
+ * Check attribute_audience and photo_proof before editing proof requirements.
+ * Set confirm_photo_proof explicitly when adding, keeping or removing such rules.
+ */
 final class Audience extends Service
 {
 

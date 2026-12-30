@@ -7,14 +7,14 @@
 
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
 
-Version 2.4.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
+Version 2.5.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
 
 ## Install
 
 Requires PHP 7.4 or 8.x with JSON. The default transport requires cURL. Use a [supported PHP release](https://www.php.net/supported-versions.php) in production. Older versions are compatibility targets only. No framework, background daemon or third-party PHP library is required.
 
 ```sh
-composer require pereval-dating/pereval-php:2.4.0
+composer require pereval-dating/pereval-php:2.5.0
 ```
 
 For Symfony service registration, signed webhook controllers and Messenger, see
@@ -157,7 +157,43 @@ include Guzzle, Symfony HttpClient and Monolog.
 MIT licensed. See [LICENSE](LICENSE).
 
 
-## New in API 2.4.0
+## Photo checks and playback in API 2.5.0
+
+A profile mark and a selfie match on an individual photo can differ. `photo_verified` is the overall mark. `verification_source` identifies an accepted platform claim (`partner`) or a network check (`pereval`). Older profiles may identify only a platform claim in `verified_by`. If both fields are absent, leave the source unknown. `verified_photo_indexes` counts **visible photos from zero**. A partial check can match photo 0 even when the profile has no overall mark.
+
+The owner's status may include `cover_advice`. Match its URL and **one-based position in submitted photos** before showing it. Videos do not count in either numbering system. A missing or malformed suggestion says nothing about moderation. Keep using `visible` and `moderation` for their respective decisions. A separate `member.rejected` webhook can carry `cover_no_face`, `cover_multiple_faces`, `cover_too_small` or `cover_invalid`. Check current status before acting on an older event. A photos-only PATCH preserves existing videos. A full PUT must include them to keep them.
+
+For audience rules, check both `attribute_audience` and `photo_proof` in capabilities. Select one criterion per rule.
+
+| Criterion | Requirement |
+| --- | --- |
+| `verified_photo: true` | An accepted overall mark from either source |
+| `photo_proof: "pereval"` | A Pereval mark and at least one visible photo matched by Pereval |
+| `photo_proof: "pereval_cover"` | A selfie match on the first visible photo, even if the overall check is incomplete |
+
+Use two separate rules to require both Pereval checks. The [example](examples/photo-proof.php) prepares a first rule without saving it. After the operator reviews the impact and approves the draft, submit the complete rule set.
+
+```php
+// $draft is the reviewed result of Pereval\Examples\firstCoverRule($client).
+$client->audience->setPartner([
+    'confirm' => true,
+    'confirm_photo_proof' => true,
+] + $draft);
+```
+
+The SDK never adds either confirmation. If the previous **or** new rules contain `photo_proof`, explicitly send `confirm_photo_proof: true` even when removing the last proof rule. The same applies to a member's rules, which also require `network_id`. Keep the current revision and any required mapping token. On 409, fetch the rules again and request a new review. On 422, inspect the error before changing the request.
+
+The last optional argument `profileVideoPlayback` declares whether the receiving client can play profile videos. Pass `true` or `false` per request. Omit it for unknown support. The SDK sends `X-Profile-Video-Playback` only on the ordinary feed, attribute feed, likes list and single incoming like. This supports aggregate comparisons. It grants no upload rights and records no human view.
+
+```php
+$client->feed->list('me', ['limit' => 5], null, true);
+$client->attributes->feed('me', ['locale' => 'en'], null, false);
+$client->likes->list('me', 10, true);
+$client->likes->page('me', ['limit' => 10], false);
+$client->likes->incoming('me', $peerId, true);
+```
+
+## API 2.4.0 features
 
 See the [example](examples/actions.php) for a country search and per-member reaction settings. Check the capabilities of the partner key on every serving replica before enabling new options. Older servers can ignore new fields.
 
