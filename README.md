@@ -61,19 +61,26 @@ Methods return associative arrays with the API field names, including pagination
 | Service | Methods |
 | --- | --- |
 | [capabilities](src/Capabilities.php) | get |
+| [integration](src/Integration.php) | get, update |
+| [media](src/Media.php) | getVideo, headVideo |
 | [health](src/Health.php) | live, ready |
 | [languages](src/Languages.php) | list |
-| [members](src/Members.php) | upsert, upsertBatch, touchBatch, deactivate, restore, reinstate, touch, remove |
+| [attributes](src/Attributes.php) | definitions, catalogs, getCatalog, setCatalog, getMappings, setMappings, preview, getAnswers, setAnswers, feed |
+| [actions](src/Actions.php) | getMember, setMember |
+| [audience](src/Audience.php) | getPartner, setPartner, getMember, setMember |
+| [exchange](src/Exchange.php) | get, set |
+| [reactions](src/Reactions.php) | submit, receipt |
+| [members](src/Members.php) | upsert, upsertBatch, touchBatch, deactivate, restore, reinstate, touch, remove, patch, summaries, status, counters, removeWithOptions |
 | [feed](src/Feed.php) | list |
-| [likes](src/Likes.php) | create, withdraw, undoDislike, dislike, dislikeBatch, list |
-| [matches](src/Matches.php) | list, end, clearHistory |
-| [messages](src/Messages.php) | send, list, markRead |
+| [likes](src/Likes.php) | create, withdraw, undoDislike, dislike, dislikeBatch, list, incoming, page, withdrawWithOptions, undoDislikeWithOptions, dislikePartial |
+| [matches](src/Matches.php) | list, end, clearHistory, capabilities, get, page |
+| [messages](src/Messages.php) | send, list, markRead, sendPhoto, sendVoice, sendVideoNote, getPhoto, getVoice, getVideoNote, setLike, remove, markReadWithSharing, page |
 | [events](src/Events.php) | list |
-| [moderation](src/Moderation.php) | block, report |
-| [photos](src/Photos.php) | createCheck, getCheck, browse |
-| [commerce](src/Commerce.php) | catalog, balance, quote, order, sendSuperlike, resolveSuperlike, grants, incognito, setIncognito, boost, setDelivery |
+| [moderation](src/Moderation.php) | block, report, blocks, unblock, member, memberAction, cases, evidence, material, context, act, reportItem |
+| [photos](src/Photos.php) | createCheck, getCheck, browse, dispute |
+| [commerce](src/Commerce.php) | sendSuperlike, resolveSuperlike, catalog, balance, quote, order, grants, incognito, setIncognito, boost, setDelivery |
+| [mcp](src/Mcp.php) | call, demo |
 | [webhooks](src/Webhooks.php) | verify, parse |
-| [mcp](src/Mcp.php) | call |
 
 ## HTTP clients, middleware and logging
 
@@ -151,7 +158,7 @@ The default cURL transport makes one request per call, disables redirects and se
 ## Development
 
 From a source checkout run `php tests/run.php` for offline coverage of all
-39 operations. Use `composer install` and `composer test:integrations` to
+92 operations. Use `composer install` and `composer test:integrations` to
 include Guzzle, Symfony HttpClient and Monolog.
 
 MIT licensed. See [LICENSE](LICENSE).
