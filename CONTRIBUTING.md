@@ -7,5 +7,5 @@ payloads in issues, tests or logs.
 
 Run `composer validate --strict`, `composer install`, `composer test` and `composer test:integrations`. To refresh the route snapshot, install PyYAML
 and run `python3 tools/routes.py /path/to/specifications` with a directory
-containing `openapi.yaml` and `commerce-pilot.openapi.json`. Review the diff
+containing `openapi.yaml` and `commerce-pilot.openapi.json`. The anonymous playground uses a separate MCP client. Review the diff
 and rerun the tests.
