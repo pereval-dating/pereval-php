@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Partner MCP calls require a dedicated MCP key. Configure it separately from the REST API key. Missing credentials fail locally. The public demo stays anonymous.
+
 ## 2.5.0 — 2026-12-30
 
 - Cover the same 92 HTTP operations in API 2.5.0. Existing calls keep their defaults.

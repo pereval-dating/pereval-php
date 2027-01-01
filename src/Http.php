@@ -12,17 +12,20 @@ final class Http
     private ?Logger $logger;
     private string $origin;
     private string $apiKey;
+    private string $mcpKey;
     private string $commerceKey;
     private Transport $transport;
 
-    public function __construct(string $apiKey, string $origin, string $commerceKey, Transport $transport, ?Logger $logger = null)
+    public function __construct(string $apiKey, string $origin, string $commerceKey, Transport $transport, ?Logger $logger = null, string $mcpKey = '')
     {
         $origin = rtrim($origin, '/');
         if (!filter_var($origin, FILTER_VALIDATE_URL) || !preg_match('~^https://[^/?#@]+$~D', $origin)
-            || trim($apiKey) === '') {
-            throw new \InvalidArgumentException('Expected an HTTPS origin and a partner key');
+            || strpbrk($apiKey . $mcpKey, "\r\n") !== false
+            || (trim($apiKey) === '' && trim($mcpKey) === '')) {
+            throw new \InvalidArgumentException('Expected an HTTPS origin and an API or MCP key');
         }
         $this->apiKey = $apiKey;
+        $this->mcpKey = $mcpKey;
         $this->origin = $origin;
         $this->commerceKey = $commerceKey;
         $this->transport = $transport;
@@ -33,7 +36,11 @@ final class Http
     {
         $probe = in_array($path, ['/healthz', '/readyz'], true);
         if (!$probe && $path !== '/mcp/demo' && strpos($path, '/v2/media/video/') !== 0) {
-            $headers['Authorization'] = 'Bearer ' . $this->apiKey;
+            $key = $path === '/mcp' ? $this->mcpKey : $this->apiKey;
+            if (trim($key) === '') {
+                throw new \LogicException($path === '/mcp' ? 'Missing MCP key' : 'Missing API key');
+            }
+            $headers['Authorization'] = 'Bearer ' . $key;
         }
         $paid = in_array($path, ['/v2/commerce/superlikes', '/v2/commerce/superlikes/resolve'], true);
         if ($paid) {
