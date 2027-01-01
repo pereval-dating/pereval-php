@@ -7,7 +7,26 @@
 
 Integrate a dating site with the [Pereval partner API](https://pereval.dating/en/docs/).
 
-Version 2.5.0 covers all **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Check capabilities with your sandbox key before enabling optional features.
+The SDK covers **92 HTTP operations** in the [API specification](https://pereval.dating/openapi.yaml), including the optional commerce pilot. Use a standard MCP client for the separate [interactive playground](https://pereval.dating/en/docs/agent-kit/#mcp-playground). Check capabilities with your sandbox key before enabling optional features.
+
+## Separate MCP credentials (unreleased)
+
+This change requires a server that accepts dedicated MCP credentials. Give the
+agent only `PEREVAL_MCP_KEY` for its environment. Pass it as `mcpKey` to
+call `/mcp`. The client never substitutes the REST key. Existing REST clients
+keep their API key. The public demo sends neither credential.
+
+```php
+$client = \Pereval\Client::forMcp((string) getenv('PEREVAL_MCP_KEY'));
+$tools = $client->mcp->call('tools/list');
+```
+
+Check `tools/list` for this connection. The default LIVE tools are
+`capabilities` and `list_languages`. Diagnostics, aggregate analytics and
+platform settings require additional grants. Member data, actions, events and commerce
+are available over MCP only in TEST. Keep actual user operations in the
+application's REST client. Check the mode before test writes and inspect
+`isError` on tool results even after HTTP success.
 
 ## Install
 

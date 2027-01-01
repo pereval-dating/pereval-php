@@ -46,14 +46,24 @@ final class Recorder implements Transport
         $path = parse_url($url, PHP_URL_PATH);
         $this->routes["$method $path"] = true;
         $probe = in_array($path, ['/healthz', '/readyz'], true);
-        check(in_array('Authorization: Bearer demo', $headers, true) === (!$probe && $path !== '/mcp/demo' && strpos($path, '/v2/media/video/') !== 0), 'Partner header');
+        check(in_array('Authorization: Bearer demo', $headers, true) === (!$probe && $path !== '/mcp' && $path !== '/mcp/demo' && strpos($path, '/v2/media/video/') !== 0), 'Partner header');
+        check(in_array('Authorization: Bearer mcp-test', $headers, true) === ($path === '/mcp'), 'MCP header');
         check(in_array('X-Commerce-Key: order-key', $headers, true) === in_array($path, ['/v2/commerce/orders', '/v2/commerce/superlikes', '/v2/commerce/superlikes/resolve'], true), 'Commerce header');
         return $this->response ?? [200, 'application/json', $probe ? 'ok' : '{}'];
     }
 }
 
 $t = new Recorder();
-$c = new Client('demo', 'https://example.org/', 'secret', 'order-key', $t);
+$only = Client::forMcp('mcp-test', 'https://example.org/', $t);
+$rest = new Client('demo', 'https://example.org/', '', '', $t);
+fails(LogicException::class, fn() => $rest->mcp->call('tools/list'));
+fails(LogicException::class, fn() => $only->capabilities->get());
+check($t->count === 0, 'Missing key must fail before transport');
+$t->response = [200, 'application/json', '{"jsonrpc":"2.0","id":1,"result":{"tools":[]}}'];
+$only->mcp->call('tools/list');
+$only->mcp->demo('tools/list');
+$t = new Recorder();
+$c = new Client('demo', 'https://example.org/', 'secret', 'order-key', $t, null, [], 'mcp-test');
 $c->health->live();
 $c->health->ready();
 $c->capabilities->get();
@@ -248,7 +258,7 @@ require __DIR__ . "/extensions.php";
 echo PHP_VERSION . " OK: " . count($routes) . " operations, photos, webhooks, examples and errors\n";
 
 $t = new Recorder();
-$c = new Client('demo', 'https://example.org/', 'secret', 'order-key', $t);
+$c = new Client('demo', 'https://example.org/', 'secret', 'order-key', $t, null, [], 'mcp-test');
 $c->members->patch(0, ['height_cm' => null]);
 check($t->body === ['height_cm' => null] && $t->url === 'https://example.org/v2/members/0', 'Partial update');
 $c->messages->markReadWithSharing('m', '001', 'msg', false);

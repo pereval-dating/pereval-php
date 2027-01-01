@@ -35,7 +35,8 @@ final class Client
         string $commerceKey = '',
         ?Transport $transport = null,
         ?Logger $logger = null,
-        array $middleware = []
+        array $middleware = [],
+        string $mcpKey = ''
     ) {
         $transport = $transport ?? new CurlTransport();
         foreach (array_reverse($middleware) as $layer) {
@@ -44,7 +45,7 @@ final class Client
             }
             $transport = $layer->wrap($transport);
         }
-        $http = new Http($apiKey, $origin, $commerceKey, $transport, $logger);
+        $http = new Http($apiKey, $origin, $commerceKey, $transport, $logger, $mcpKey);
         $this->capabilities = new Capabilities($http);
         $this->integration = new Integration($http);
         $this->media = new Media($http);
@@ -66,5 +67,16 @@ final class Client
         $this->commerce = new Commerce($http);
         $this->mcp = new Mcp($http);
         $this->webhooks = new Webhooks($webhookSecret);
+    }
+
+    /** Create an MCP client without giving it a REST key. */
+    public static function forMcp(
+        string $mcpKey,
+        string $origin = 'https://api.pereval.dating',
+        ?Transport $transport = null,
+        ?Logger $logger = null,
+        array $middleware = []
+    ): self {
+        return new self('', $origin, '', '', $transport, $logger, $middleware, $mcpKey);
     }
 }
